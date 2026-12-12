@@ -1,7 +1,10 @@
 # Generative AI assistance
 
-OpenAI Codex assisted with planning, writing the experiment and its documentation, reviewing the data split and threshold logic, organizing the measured results, and drafting the report. The checkpoint used for classification is a frozen text encoder. All spam predictions were computed by the local Python evaluation pipeline.
+OpenAI Codex was used as a coding and writing assistant during project development.
 
-The project followed the proposal's plan for AI-supported data preparation and review. The data audit checked missing text and duplicate label/text pairs. The split check verified row coverage and disjoint normalized-text groups. Model metrics came from the local UCI dataset and test predictions. Error summaries use counts and simple text patterns and omit message contents.
+- Drafting the Python experiment, README, and initial report text.
+- Helping check the UCI dataset for blank messages, unexpected labels, and repeated label/text pairs.
+- Reviewing whether normalized message groups stayed in a single partition and whether score thresholds were selected using only validation data.
+- Organizing the measured results and aggregate error patterns for the report.
 
-The relevant requests in this project chat were to use AI for help organizing and checking data, to record the audited row, blank-text and duplicate counts in the proposal, and to start the final project from the revised proposal. The resulting code uses a pinned public ONNX export for CPU inference, and the report discloses the scope of the AI assistance.
+The project requests focused on organizing and checking the data, documenting the audited row, blank-text, and duplicate counts, and carrying out the revised proposal. The Python experiment loads the public UCI data, applies the TF-IDF and frozen MiniLM pipelines, and generates the predictions, metrics, and figures. The report's quantitative results come from those runs. The repository includes aggregate error counts and the steps to reproduce the analysis.

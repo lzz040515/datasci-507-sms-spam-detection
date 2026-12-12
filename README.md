@@ -34,4 +34,4 @@ Use `--archive PATH` for a local copy of the original UCI ZIP. Use `--model-dir 
 
 - [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms%2Bspam%2Bcollection) by Tiago Almeida and José María Gómez Hidalgo, distributed by UCI under CC BY 4.0. The experiment records the SHA-256 of the text file inside the ZIP. The repo contains aggregate results only.
 - [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), Apache 2.0. The model files are fetched separately.
-- `AI_USE.md` records where generative AI assisted and which checks were performed.
+- The [AI use disclosure](AI_USE.md) explains where Codex helped with implementation, data checks, and report writing, and how the experiment produced the results.
