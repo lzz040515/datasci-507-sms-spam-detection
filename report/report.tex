@@ -26,7 +26,7 @@ Sentence-BERT \cite{sbert} established reusable sentence vectors. Ababneh and Ba
 \subsection{Data audit and split}
 The input is one SMS and the target is spam or ham (legitimate). We parse the UCI text file as UTF-8 and split each line at its first tab. The source contains 5,574 rows, of which 4,827 are ham and 747 are spam. Trimming whitespace yielded zero empty texts. Removing 403 exact repeats beyond the first occurrence of each (label, raw text) pair left 5,171 rows.
 
-We group texts by collapsing whitespace, trimming, and case-folding. Using scikit-learn and seed 507, we stratify these single-label groups into approximately 60\% training, 20\% validation, and 20\% test. Every row and normalized group appears in exactly one partition. The feature pipelines receive the original text. Table~\ref{tab:data} lists the partition sizes.
+We group texts by collapsing whitespace, trimming, and case-folding. Using scikit-learn and seed 507, we stratify these single-label groups into approximately 60\% training, 20\% validation, and 20\% test. Table~\ref{tab:data} lists the partition sizes. Every row and normalized group appears in exactly one partition. The feature pipelines receive the original text.
 
 \begin{table}[!t]
 \caption{Group-stratified partitions after exact deduplication}
@@ -57,9 +57,9 @@ Each model scores the same 200 randomly selected test messages, one at a time, a
 
 \section{Results}
 \subsection{Detection and threshold transfer}
-The all-ham reference reaches 87.26\% accuracy and zero spam recall. Its AP equals test spam prevalence (0.1274). At a cutoff of 0.5, TF-IDF attains 100.00\% precision, 74.24\% recall, and 85.22\% F1. MiniLM attains 98.28\% precision, 86.36\% recall, and 91.94\% F1.
+Table~\ref{tab:test} summarizes test metrics. Fig.~\ref{fig:pr} shows the precision-recall curves, and Fig.~\ref{fig:confusion} shows the confusion matrices. The all-ham reference reaches 87.26\% accuracy and zero spam recall. Its AP equals test spam prevalence (0.1274). At a cutoff of 0.5, TF-IDF attains 100.00\% precision, 74.24\% recall, and 85.22\% F1. MiniLM attains 98.28\% precision, 86.36\% recall, and 91.94\% F1.
 
-TF-IDF selects 0.16415 with 95.56\% validation precision and 96.99\% recall. MiniLM selects 0.37950 with 98.36\% validation precision and 90.23\% recall. Only MiniLM stays above 95\% test precision. Table~\ref{tab:test} summarizes test metrics, and Fig.~\ref{fig:pr} shows ranking curves and operating points.
+TF-IDF selects 0.16415 with 95.56\% validation precision and 96.99\% recall. MiniLM selects 0.37950 with 98.36\% validation precision and 90.23\% recall. Only MiniLM stays above 95\% test precision.
 
 \begin{table}[!t]
 \caption{Held-out performance with cutoffs selected on validation}
@@ -89,7 +89,7 @@ Median CPU (ms) & --- & 0.64 & 5.61 \\
 
 \subsection{Error patterns}
 \enlargethispage{-0.70in}
-Fig.~\ref{fig:confusion} shows the errors. Two missed spam cases are shared, and the false alarms are disjoint. Among texts of at most 40 characters, TF-IDF flags 5 of 318 ham and MiniLM flags 2. On 103 spam texts with five or more consecutive digits, TF-IDF misses zero and MiniLM misses three. This digit subset contains zero ham and cannot estimate false alarms for that pattern.
+Two missed spam cases are shared, and the false alarms are disjoint. Among texts of at most 40 characters, TF-IDF flags 5 of 318 ham and MiniLM flags 2. On 103 spam texts with five or more consecutive digits, TF-IDF misses zero and MiniLM misses three. This digit subset contains zero ham and cannot estimate false alarms for that pattern.
 
 \begin{figure}[!t]
 \centering
@@ -116,7 +116,7 @@ OpenAI Codex drafted the experiment code and report text, assisted with data che
 \bibitem{sahin} M. Soysald{\i} \c{S}ahin, D. \"O. \c{S}ahin, and A. F. Salah, \textquotedblleft Revisiting SMS spam detection: The impact of feature representation on classical machine learning models,\textquotedblright{} \emph{Electronics}, vol. 15, no. 4, art. 894, 2026, doi: 10.3390/electronics15040894.
 \bibitem{sbert} N. Reimers and I. Gurevych, \textquotedblleft Sentence-BERT: Sentence embeddings using Siamese BERT-networks,\textquotedblright{} in \emph{Proc. EMNLP-IJCNLP}, 2019, pp. 3982--3992, doi: 10.18653/v1/D19-1410.
 \bibitem{ababneh} A. Ababneh and M. Bani Younes, \textquotedblleft ML-based SMS messaging spam detection: Impacts of text feature extraction techniques,\textquotedblright{} \emph{J. Cybersecur. Priv.}, vol. 6, no. 4, art. 125, 2026, doi: 10.3390/jcp6040125.
-\bibitem{hur} M. Hur, S. Seo, J. Hwang, and M. Min, \textquotedblleft Are large language models effective for detecting spam messages?,\textquotedblright{} \emph{Int. J. Inf. Secur.}, vol. 25, art. 127, 2026, doi: 10.1007/s10207-026-01283-5.
+\bibitem{hur} M. Hur, S. Seo, J. Hwang, and M. Min, \textquotedblleft Are large language models effective for detecting spam messages?\textquotedblright{} \emph{Int. J. Inf. Secur.}, vol. 25, art. 127, 2026, doi: 10.1007/s10207-026-01283-5.
 \bibitem{spamdam} Y. Li, R. Zhang, W. Rong, and X. Mi, \textquotedblleft SpamDam: Towards privacy-preserving and adversary-resistant SMS spam detection,\textquotedblright{} arXiv:2404.09481, 2024.
 \bibitem{minilm} Sentence Transformers, \textquotedblleft all-MiniLM-L6-v2,\textquotedblright{} Hugging Face. [Online]. Available: \url{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}
 \end{thebibliography}
