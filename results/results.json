@@ -1,0 +1,231 @@
+{
+  "data": {
+    "source_sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d",
+    "raw_rows": 5574,
+    "raw_labels": {
+      "ham": 4827,
+      "spam": 747
+    },
+    "empty_physical_lines": 0,
+    "blank_messages": 0,
+    "exact_duplicate_rows_beyond_first": 403,
+    "clean_rows": 5171,
+    "clean_labels": {
+      "ham": 4518,
+      "spam": 653
+    },
+    "normalized_groups": 5159,
+    "conflicting_normalized_groups": 0
+  },
+  "seed": 507,
+  "validation_precision_target": 0.95,
+  "splits": {
+    "train": {
+      "rows": 3099,
+      "spam": 388,
+      "groups": 3095
+    },
+    "validation": {
+      "rows": 1036,
+      "spam": 133,
+      "groups": 1032
+    },
+    "test": {
+      "rows": 1036,
+      "spam": 132,
+      "groups": 1032
+    }
+  },
+  "methods": {
+    "Majority": {
+      "default_test": {
+        "threshold": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.8725868725868726,
+        "average_precision": 0.1274131274131274,
+        "tn": 904,
+        "fp": 0,
+        "fn": 132,
+        "tp": 0
+      }
+    },
+    "Character TF-IDF": {
+      "precision_target_feasible": true,
+      "selected_validation": {
+        "threshold": 0.1641479930221711,
+        "precision": 0.9555555555555556,
+        "recall": 0.9699248120300752,
+        "f1": 0.9626865671641791,
+        "accuracy": 0.9903474903474904,
+        "average_precision": 0.9815646460008438,
+        "tn": 897,
+        "fp": 6,
+        "fn": 4,
+        "tp": 129
+      },
+      "selected_test": {
+        "threshold": 0.1641479930221711,
+        "precision": 0.927536231884058,
+        "recall": 0.9696969696969697,
+        "f1": 0.9481481481481482,
+        "accuracy": 0.9864864864864865,
+        "average_precision": 0.9939607623694677,
+        "tn": 894,
+        "fp": 10,
+        "fn": 4,
+        "tp": 128
+      },
+      "default_test": {
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 0.7424242424242424,
+        "f1": 0.8521739130434782,
+        "accuracy": 0.9671814671814671,
+        "average_precision": 0.9939607623694677,
+        "tn": 904,
+        "fp": 0,
+        "fn": 34,
+        "tp": 98
+      },
+      "latency": {
+        "messages": 200,
+        "median_ms": 0.6377999961841851,
+        "p95_ms": 1.0213300032773984
+      },
+      "resources": {
+        "fit_seconds": 0.606264599977294,
+        "features": 51840
+      }
+    },
+    "MiniLM": {
+      "precision_target_feasible": true,
+      "selected_validation": {
+        "threshold": 0.3794983923435211,
+        "precision": 0.9836065573770492,
+        "recall": 0.9022556390977443,
+        "f1": 0.9411764705882353,
+        "accuracy": 0.9855212355212355,
+        "average_precision": 0.9667227187314866,
+        "tn": 901,
+        "fp": 2,
+        "fn": 13,
+        "tp": 120
+      },
+      "selected_test": {
+        "threshold": 0.3794983923435211,
+        "precision": 0.9689922480620154,
+        "recall": 0.946969696969697,
+        "f1": 0.9578544061302682,
+        "accuracy": 0.9893822393822393,
+        "average_precision": 0.9892201458275842,
+        "tn": 900,
+        "fp": 4,
+        "fn": 7,
+        "tp": 125
+      },
+      "default_test": {
+        "threshold": 0.5,
+        "precision": 0.9827586206896551,
+        "recall": 0.8636363636363636,
+        "f1": 0.9193548387096774,
+        "accuracy": 0.9806949806949807,
+        "average_precision": 0.9892201458275842,
+        "tn": 902,
+        "fp": 2,
+        "fn": 18,
+        "tp": 114
+      },
+      "latency": {
+        "messages": 200,
+        "median_ms": 5.611999993561767,
+        "p95_ms": 12.734275001275808
+      },
+      "resources": {
+        "fit_seconds": 0.012763600010657683,
+        "features": 384,
+        "feature_seconds": 109.83673169999383,
+        "cache_hit": false,
+        "feature_array_bytes": 7942656
+      }
+    }
+  },
+  "error_counts": {
+    "all": {
+      "ham": 904,
+      "spam": 132,
+      "Character TF-IDF": {
+        "fp": 10,
+        "fn": 4
+      },
+      "MiniLM": {
+        "fp": 4,
+        "fn": 7
+      }
+    },
+    "up_to_40_characters": {
+      "ham": 318,
+      "spam": 3,
+      "Character TF-IDF": {
+        "fp": 5,
+        "fn": 1
+      },
+      "MiniLM": {
+        "fp": 2,
+        "fn": 1
+      }
+    },
+    "numeric_run_5plus": {
+      "ham": 0,
+      "spam": 103,
+      "Character TF-IDF": {
+        "fp": 0,
+        "fn": 0
+      },
+      "MiniLM": {
+        "fp": 0,
+        "fn": 3
+      }
+    },
+    "link_like_text": {
+      "ham": 0,
+      "spam": 19,
+      "Character TF-IDF": {
+        "fp": 0,
+        "fn": 0
+      },
+      "MiniLM": {
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "paired_errors": {
+      "ham": {
+        "both_wrong": 0,
+        "character_only_wrong": 10,
+        "minilm_only_wrong": 4
+      },
+      "spam": {
+        "both_wrong": 2,
+        "character_only_wrong": 2,
+        "minilm_only_wrong": 5
+      }
+    }
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "threads": 1,
+    "python": "3.12.16",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.0.1",
+      "scikit-learn": "1.10.0",
+      "matplotlib": "3.11.2",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3"
+    }
+  }
+}

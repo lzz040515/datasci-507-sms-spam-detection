@@ -1,0 +1,123 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{url}
+\title{Comparing Features for SMS Spam Detection}
+\author{\IEEEauthorblockN{Zhanzhan Liang}
+\IEEEauthorblockA{University of Michigan}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+SMS spam filters must catch unwanted texts while avoiding false alarms. We compare character 3--5-gram TF-IDF and frozen MiniLM embeddings with logistic regression on 5,171 deduplicated UCI messages split by normalized text group. On 1,036 held-out messages, with validation-selected thresholds, TF-IDF attains 92.75\% spam precision and 96.97\% recall, while MiniLM attains 96.90\% precision and 94.70\% recall. Test F1 is 94.81\% and 95.79\%, respectively. Median CPU latency per message is 0.64 ms for TF-IDF and 5.61 ms for MiniLM.
+\end{abstract}
+
+\begin{IEEEkeywords}
+SMS spam detection, character n-grams, text embeddings, logistic regression
+\end{IEEEkeywords}
+
+\section{Introduction}
+SMS filtering must catch spam while limiting false alarms on legitimate messages. Using the UCI SMS Spam Collection \cite{uci,almeida}, we measure how character and sentence-level features affect detection and CPU latency with the same classifier family and validation precision rule.
+
+Cormack \emph{et al.} \cite{cormack} studied feature engineering for short messages. In a recent UCI benchmark, Soysald{\i} \c{S}ahin \emph{et al.} \cite{sahin} reported 94.32\% mean spam F1 for character trigrams with logistic regression using stratified ten-fold cross-validation. This motivates our character model, which we evaluate on a deduplicated holdout.
+
+Sentence-BERT \cite{sbert} established reusable sentence vectors. Ababneh and Bani Younes \cite{ababneh} compared lexical and neural features and found that retrieval-oriented embeddings ranked highest in their cross-dataset evaluation. Hur \emph{et al.} \cite{hur} compared prompted language models and conventional classifiers on recent English and Korean SMS. Together with newer campaign data from SpamDam \cite{spamdam}, these studies motivate distinguishing performance on a historical holdout from generalization to new campaigns or languages. We test a compact, frozen MiniLM encoder \cite{minilm} to isolate the feature choice under one CPU evaluation protocol.
+
+\section{Method}
+\subsection{Data audit and split}
+The input is one SMS and the target is spam or ham (legitimate). We parse the UCI text file as UTF-8 and split each line at its first tab. The source contains 5,574 rows, of which 4,827 are ham and 747 are spam. Trimming whitespace yielded zero empty texts. Removing 403 exact repeats beyond the first occurrence of each (label, raw text) pair left 5,171 rows.
+
+We group texts by collapsing whitespace, trimming, and case-folding. Using scikit-learn and seed 507, we stratify these single-label groups into approximately 60\% training, 20\% validation, and 20\% test. Every row and normalized group appears in exactly one partition. The feature pipelines receive the original text. Table~\ref{tab:data} lists the partition sizes.
+
+\begin{table}[!t]
+\caption{Group-stratified partitions after exact deduplication}
+\label{tab:data}
+\centering
+\begin{tabular}{lrrrr}
+\hline
+Partition & Groups & Ham & Spam & Rows \\
+\hline
+Train & 3,095 & 2,711 & 388 & 3,099 \\
+Validation & 1,032 & 903 & 133 & 1,036 \\
+Test & 1,032 & 904 & 132 & 1,036 \\
+\hline
+Total & 5,159 & 4,518 & 653 & 5,171 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Models}
+The majority reference scores every message zero. The character model fits character 3--5-gram TF-IDF on training rows, using minimum document frequency 2, sublinear term frequency, and L2 normalization.
+
+The frozen MiniLM ONNX export uses at most 256 tokens, attention-masked mean pooling, and L2 normalization of 384-dimensional vectors \cite{minilm}. Both classifiers use scikit-learn logistic regression with L2 regularization (\(C=1\)), an intercept, and uniform class weights. Given features \(x\), each predicts spam when \(\sigma(w^{\mathsf T}x+b)\) reaches its cutoff.
+
+\subsection{Evaluation and timing}
+We report spam precision, recall, F1, and average precision (AP), which summarizes ranking across cutoffs. We maximize validation recall subject to at least 95\% precision and one positive prediction. Ties favor higher precision, then a higher cutoff. We fix the selected cutoff before test evaluation and also report performance at 0.5, the fallback if no validation point is feasible.
+
+Each model scores the same 200 randomly selected test messages, one at a time, after ten warmup predictions. Timing includes feature extraction and scoring, excluding model loading and cached features. We use one thread on an AMD Ryzen 9 7945HX with Windows and Python 3.12.
+
+\section{Results}
+\subsection{Detection and threshold transfer}
+The all-ham reference reaches 87.26\% accuracy and zero spam recall. Its AP equals test spam prevalence (0.1274). At a cutoff of 0.5, TF-IDF attains 100.00\% precision, 74.24\% recall, and 85.22\% F1. MiniLM attains 98.28\% precision, 86.36\% recall, and 91.94\% F1.
+
+TF-IDF selects 0.16415 with 95.56\% validation precision and 96.99\% recall. MiniLM selects 0.37950 with 98.36\% validation precision and 90.23\% recall. Only MiniLM stays above 95\% test precision. Table~\ref{tab:test} summarizes test metrics, and Fig.~\ref{fig:pr} shows ranking curves and operating points.
+
+\begin{table}[!t]
+\caption{Held-out performance with cutoffs selected on validation}
+\label{tab:test}
+\centering
+\begin{tabular}{lrrr}
+\hline
+Metric & All ham & TF-IDF & MiniLM \\
+\hline
+Spam precision (\%) & 0.00 & 92.75 & 96.90 \\
+Spam recall (\%) & 0.00 & 96.97 & 94.70 \\
+Spam F1 (\%) & 0.00 & 94.81 & 95.79 \\
+AP & 0.1274 & 0.9940 & 0.9892 \\
+Accuracy (\%) & 87.26 & 98.65 & 98.94 \\
+Median CPU (ms) & --- & 0.64 & 5.61 \\
+95th pct. CPU (ms) & --- & 1.02 & 12.73 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics{../results/precision_recall.pdf}
+\caption{Test precision-recall curves. Dots mark the test operating points at validation-selected cutoffs. The dotted line shows test spam prevalence.}
+\label{fig:pr}
+\end{figure}
+
+\subsection{Error patterns}
+\enlargethispage{-0.70in}
+Fig.~\ref{fig:confusion} shows the errors. Two missed spam cases are shared, and the false alarms are disjoint. Among texts of at most 40 characters, TF-IDF flags 5 of 318 ham and MiniLM flags 2. On 103 spam texts with five or more consecutive digits, TF-IDF misses zero and MiniLM misses three. This digit subset contains zero ham and cannot estimate false alarms for that pattern.
+
+\begin{figure}[!t]
+\centering
+\includegraphics{../results/confusion_matrices.pdf}
+\caption{Test confusion matrices at validation-selected cutoffs. Cells show counts. Shading represents the proportion within each actual class.}
+\label{fig:confusion}
+\end{figure}
+
+\subsection{CPU cost}
+TF-IDF fits 51,840 sparse features and its classifier in 0.61 s. MiniLM encodes all messages in 109.84 s and uses 7.94 MB for the float32 feature array. Its logistic head fits in 0.013 s. MiniLM takes about 8.8 times as long at the median and 12.5 times as long at the 95th percentile in single-message scoring.
+
+\section{Conclusion}
+On this holdout, TF-IDF catches 128 of 132 spam messages with 10 false alarms and 0.64 ms median latency. MiniLM catches 125, produces 4 false alarms, and stays above 95\% precision at 5.61 ms median latency. The choice depends on the costs of false alarms, missed spam, and inference time.
+
+This is one split of a historical benchmark with class-specific source differences \cite{uci}. Paraphrases and campaign variants can cross partitions. Repeated grouped splits could quantify performance variation, and a chronological or campaign-held-out benchmark could assess generalization.
+
+\section*{Generative AI Use}
+OpenAI Codex drafted the experiment code and report text, assisted with data checks, and reviewed split and threshold logic. The repository provides the Python pipeline, aggregate results, figures, and the assistance record. Individual messages are omitted.
+
+\begin{thebibliography}{00}
+\bibitem{uci} T. Almeida and J. M. G\'omez Hidalgo, \textquotedblleft SMS Spam Collection,\textquotedblright{} UCI Machine Learning Repository, 2011, doi: 10.24432/C5CC84.
+\bibitem{almeida} T. A. Almeida, J. M. G\'omez Hidalgo, and A. Yamakami, \textquotedblleft Contributions to the study of SMS spam filtering: New collection and results,\textquotedblright{} in \emph{Proc. ACM Symp. Document Engineering}, 2011, pp. 259--262, doi: 10.1145/2034691.2034742.
+\bibitem{cormack} G. V. Cormack, J. M. G\'omez Hidalgo, and E. Puertas Sanz, \textquotedblleft Feature engineering for mobile (SMS) spam filtering,\textquotedblright{} in \emph{Proc. ACM SIGIR}, 2007, pp. 871--872, doi: 10.1145/1277741.1277951.
+\bibitem{sahin} M. Soysald{\i} \c{S}ahin, D. \"O. \c{S}ahin, and A. F. Salah, \textquotedblleft Revisiting SMS spam detection: The impact of feature representation on classical machine learning models,\textquotedblright{} \emph{Electronics}, vol. 15, no. 4, art. 894, 2026, doi: 10.3390/electronics15040894.
+\bibitem{sbert} N. Reimers and I. Gurevych, \textquotedblleft Sentence-BERT: Sentence embeddings using Siamese BERT-networks,\textquotedblright{} in \emph{Proc. EMNLP-IJCNLP}, 2019, pp. 3982--3992, doi: 10.18653/v1/D19-1410.
+\bibitem{ababneh} A. Ababneh and M. Bani Younes, \textquotedblleft ML-based SMS messaging spam detection: Impacts of text feature extraction techniques,\textquotedblright{} \emph{J. Cybersecur. Priv.}, vol. 6, no. 4, art. 125, 2026, doi: 10.3390/jcp6040125.
+\bibitem{hur} M. Hur, S. Seo, J. Hwang, and M. Min, \textquotedblleft Are large language models effective for detecting spam messages?,\textquotedblright{} \emph{Int. J. Inf. Secur.}, vol. 25, art. 127, 2026, doi: 10.1007/s10207-026-01283-5.
+\bibitem{spamdam} Y. Li, R. Zhang, W. Rong, and X. Mi, \textquotedblleft SpamDam: Towards privacy-preserving and adversary-resistant SMS spam detection,\textquotedblright{} arXiv:2404.09481, 2024.
+\bibitem{minilm} Sentence Transformers, \textquotedblleft all-MiniLM-L6-v2,\textquotedblright{} Hugging Face. [Online]. Available: \url{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}
+\end{thebibliography}
+\end{document}
